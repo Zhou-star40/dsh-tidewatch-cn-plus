@@ -1,0 +1,36 @@
+# Disable the two stock providers under their original identities, then mount
+# compatible usage-recording replacements under unique ids. DSH intentionally
+# rejects a patch that changes an existing row's plugin name.
+- id: session-title-llm
+  name: '@deepseek-ai/dsh-session-title-first-prompt-llm'
+  disabled: true
+  config:
+    targetWords: 5
+    targetCjkCharacters: 10
+    maxInputBytes: 4096
+    maxOutputTokens: 64
+    timeoutMs: 60000
+
+- id: web-search-deepseek
+  name: '@deepseek-ai/dsh-web-search-deepseek'
+  disabled: true
+  config:
+    apiKeyEnv: DEEPSEEK_API_KEY
+
+- insert:
+    - id: tidewatch-title-provider
+      name: dsh-tidewatch-cn-plus/title-provider
+      config:
+        targetWords: 5
+        targetCjkCharacters: 10
+        maxInputBytes: 4096
+        maxOutputTokens: 64
+        timeoutMs: 60000
+
+    - id: tidewatch-search-deepseek
+      name: dsh-tidewatch-cn-plus/search-deepseek
+      config:
+        apiKeyEnv: DEEPSEEK_API_KEY
+
+    - id: tidewatch-cn-plus
+      name: dsh-tidewatch-cn-plus
