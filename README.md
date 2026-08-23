@@ -59,23 +59,6 @@ dsh plugin --profile web add https://github.com/Zhou-star40/dsh-tidewatch-cn-plu
 
 > 如果已经安装原版 `dsh-tidewatch`，应先移除原版，避免出现两张价格卡片。
 
-## 一条命令为什么能完成安装
-
-`package.json` 的 `dsh.bundle.patch` 指向 `cordis.patch.yml`。DSH 会把本插件追加到 Web profile 的 bundles。补丁先停用两个内置 provider，再插入兼容的增强 provider：
-
-- `tidewatch-cn-plus`：注册费用投影和客户端价格卡片；
-- `session-title-llm`：按原名称停用内置标题提供器；
-- `tidewatch-title-provider`：启用本仓库的标题提供器并记录 usage；
-- `web-search-deepseek`：按原名称停用内置搜索提供器；
-- `tidewatch-search-deepseek`：启用本仓库的搜索提供器并记录 usage。
-
-标题和搜索仍使用上述兼容范围内 DSH 已知的事件类型：
-
-- `session/title-llm-request`
-- `web/deepseek-search-llm-request`
-
-usage 记录用 `recordKind: "usage"` 区分，不引入新的未知事件类型。
-
 ## 上传 GitHub 前
 
 1. 把整个仓库目录上传，确保 `package.json` 位于仓库根目录。
