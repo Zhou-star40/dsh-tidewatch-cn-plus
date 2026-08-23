@@ -4,7 +4,7 @@
   "nameEn": "Tidewatch CN Plus",
   "author": "Zhou-star40",
   "repo": "https://github.com/Zhou-star40/dsh-tidewatch-cn-plus",
-  "description": "DeepSeek 官方人民币峰谷价格卡片：当前时段、倒计时、空闲/高峰价格切换，以及包含会话标题和联网搜索辅助调用的完整费用统计。",
-  "descriptionEn": "A DeepSeek CNY peak/off-peak price card with phase countdown, price-period switching, and session cost accounting that includes title and web-search auxiliary calls.",
+  "description": "DeepSeek 官方人民币峰谷价格卡片：顶部状态、官网价格自动核验、当前会话费用统计与手动余额查询。",
+  "descriptionEn": "A DeepSeek CNY peak/off-peak card with a top status chip, automatic official-price verification, session cost accounting, and on-demand balance lookup.",
   "category": "utility"
 }
