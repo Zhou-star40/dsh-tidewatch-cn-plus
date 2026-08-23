@@ -1,22 +1,61 @@
 # Tidewatch 中文增强版
 
-面向 DeepSeek Harness Web 的人民币峰谷价格与会话费用卡片。
+为 **DeepSeek Harness Web** 提供人民币峰谷价格、当前会话费用统计和 API 余额查询。
 
 ![Tidewatch 中文增强版界面](./assets/tidewatch-cn-plus.png)
 
-它会显示：
+## 主要功能
 
-- 当前处于高峰或空闲时段，以及距下一时段的倒计时；
-- `V4-Flash`、`V4-Pro`、`V4-Flash Vision` 当前/空闲/高峰三档人民币价格；
-- 启动时及每 15 分钟从 DeepSeek 官方价格页严格核验价格，也可手动刷新；
-- 本次会话的输入、缓存、输出、推理 Token 与估算费用；
-- 会话标题生成和 DeepSeek 联网搜索产生的辅助模型费用。
-- 手动查询 DeepSeek API 账户余额（密钥只在宿主进程读取，不进入浏览器）。
+- 在页面顶部显示当前为高峰或空闲时段，以及距下一时段的倒计时；
+- 查看 `V4-Flash`、`V4-Pro`、`V4-Flash Vision` 的当前、空闲和高峰价格；
+- 启动时从 DeepSeek 官方价格页核验价格，之后每 15 分钟自动刷新；
+- 手动点击“刷新官网价格”，立即重新核验价格；
+- 统计当前会话的输入、缓存、输出、推理 Token 和估算费用；
+- 统计会话标题生成、DeepSeek 联网搜索等辅助模型调用；
+- 手动查询 DeepSeek API 余额。
 
-卡片只统计当前会话。DeepSeek 开放平台的“消费金额”是所选日期和 API Key 的
-全部请求汇总，两者统计范围不同，不能直接用金额是否相等来判断单价算法。
+> [!IMPORTANT]
+> 插件显示的是**当前会话估算费用**。DeepSeek 开放平台显示的是所选日期和
+> API Key 的汇总账单，两者统计范围不同。实际扣费以 DeepSeek 开放平台为准。
 
-价格单位为人民币元 / 百万 tokens，采用 [DeepSeek 官方价格表](https://api-docs.deepseek.com/zh-cn/quick_start/pricing)：
+## 安装
+
+要求：
+
+- DeepSeek Harness：`>=0.1.0-rc.7 <0.2.0`
+- Node.js：`>=20`
+
+在终端运行：
+
+```sh
+dsh plugin --profile web add https://github.com/Zhou-star40/dsh-tidewatch-cn-plus
+```
+
+安装完成后，请**自行重启** `dsh web`，然后刷新 Harness 页面。
+
+如果已经安装原版 `dsh-tidewatch`，建议先移除原版，避免页面同时出现两张价格卡片：
+
+```sh
+dsh plugin --profile web remove dsh-tidewatch
+```
+
+## 使用方法
+
+插件加载后，页面顶部、`Session log` 左侧会出现价格状态按钮。
+
+点击按钮可展开详情：
+
+1. **当前时段 / 空闲时段 / 高峰时段**：切换查看不同档位价格；
+2. **刷新官网价格**：立即从 DeepSeek 官方价格页重新核验；
+3. **费用明细**：查看当前会话的主模型与辅助模型调用；
+4. **查询余额**：按需请求 DeepSeek 官方余额接口。
+
+余额查询不会自动执行，只有点击“查询余额”后才会请求官方接口。
+
+## 当前价格与时段
+
+价格单位为人民币元 / 百万 tokens，来源为
+[DeepSeek 官方价格页](https://api-docs.deepseek.com/zh-cn/quick_start/pricing)：
 
 | 模型 | 时段 | 缓存命中 | 缓存未命中 | 输出 |
 |---|---:|---:|---:|---:|
@@ -27,78 +66,82 @@
 | V4-Flash Vision | 空闲 | ¥0.05 | ¥1.50 | ¥4.50 |
 | V4-Flash Vision | 高峰 | ¥0.10 | ¥3.00 | ¥9.00 |
 
-自北京时间 `2026-08-23 00:00` 起，高峰时段仅为周一至周五的
-`09:00–12:00`、`14:00–18:00`；工作日其余时间及周六、周日全天均为空闲时段。
-插件保留政策边界，旧会话仍按调用发生时适用的规则估算。
+北京时间周一至周五：
 
-官网刷新会更新卡片中的当前价格表。解析器要求三模型、两时段、三类 Token 的
-18 个价格全部存在，并校验空闲价与高峰价关系；官网不可访问或页面结构变化时，
-插件保留上次已验证价格并显示警告，不会猜测价格。由于官网当前页面不提供历史
-价格变更的精确生效时间，历史会话费用继续使用版本化价格规则，避免把旧调用按
-新价格追溯重算。
+- `09:00–12:00`：高峰
+- `12:00–14:00`：空闲
+- `14:00–18:00`：高峰
+- `18:00–次日 09:00`：空闲
+- 周六、周日：全天空闲
 
-## 兼容性
+插件从北京时间 `2026-08-23 00:00` 起应用周末全天空闲规则，并保留历史政策边界，
+避免把旧会话全部按新规则追溯计算。
 
-- DeepSeek Harness：`>=0.1.0-rc.7 <0.2.0`（已在 `0.1.0-rc.7` 完整运行验证；
-  已对 `0.1.1-rc.2` 做接口复核，等待安装后的运行验证）
-- Node.js：`>=20`
+官网暂时不可访问或页面结构发生变化时，插件会保留上一次验证成功的价格并显示警告，
+不会根据不完整内容猜测价格。
 
-插件兼容 `0.1.0-rc.7` 至 `0.2.0` 之前的 DSH 版本，并已针对当前
-`0.1.1-rc.2` 的已知事件类型复核。它会覆盖内置的会话标题与 DeepSeek 搜索
-提供器，以便额外记录真实 usage；跨出上述版本范围时不要强装。
+## 更新
 
-## 安装
-
-先把本仓库上传至 GitHub，然后运行：
+重新运行安装命令即可获取仓库的最新版本：
 
 ```sh
 dsh plugin --profile web add https://github.com/Zhou-star40/dsh-tidewatch-cn-plus
 ```
 
-安装完成后，由用户自己重启 `dsh web`。本仓库不包含自动重启脚本。
+更新后请自行重启 `dsh web` 并刷新页面。
 
-> 如果已经安装原版 `dsh-tidewatch`，应先移除原版，避免出现两张价格卡片。
-
-## 上传 GitHub 前
-
-1. 把整个仓库目录上传，确保 `package.json` 位于仓库根目录。
-2. 在 GitHub 仓库页面复制安装命令，在一台未安装本插件的兼容 DSH 环境测试。
-
-## 加入 DSH“社区插件”卡片
-
-截图中的卡片由社区索引统一渲染，不是每个插件自己仿写一套设置界面。
-
-本仓库已经提供 `community-entry.template.json`。替换用户名后，将该对象追加到：
-
-`zhu1090093659/dsh-web-ui/packages/dsh-community-plugins/community.json`
-
-然后向 [dsh-web-ui](https://github.com/zhu1090093659/dsh-web-ui) 提交 Pull Request。未填写 `npm` 字段时，卡片会自动显示仓库安装命令：
+## 卸载
 
 ```sh
-dsh plugin --profile web add https://github.com/Zhou-star40/dsh-tidewatch-cn-plus
+dsh plugin --profile web remove dsh-tidewatch-cn-plus
 ```
 
-## 本地验证
+卸载后请自行重启 `dsh web`。插件停用的 Harness 内置标题与搜索组件会随基础配置恢复。
 
-```sh
-npm test
-npm pack --dry-run
-```
+## 隐私与安全
 
-测试不会启动或重启 DSH。
+- 仓库和安装包中不包含用户的 API Key；
+- API Key 只由 DSH 宿主进程通过凭据服务读取，不会发送到浏览器；
+- 查询余额时只访问 DeepSeek 官方接口 `https://api.deepseek.com/user/balance`；
+- 价格刷新只访问 DeepSeek 官方文档价格页，不携带 API Key；
+- 浏览器只接收余额币种和金额，不接收 API Key；
+- 插件不会自动查询余额。
 
-## 风险与恢复
+## 常见问题
 
-- 这是费用估算界面，平台账单仍是最终依据。
-- DSH 版本不匹配时不要强装；标题/搜索 provider API 可能发生变化。
-- 插件不会把 API Key 打包进仓库或传给浏览器；搜索与余额模块都只在宿主进程
-  通过 DSH 的凭据服务读取密钥。
-- 余额只在点击“查询余额”时访问 DeepSeek 官方 `/user/balance`；宿主仅向界面
-  返回币种与余额数值，不返回 API Key。
-- 价格核验只访问 DeepSeek 官方文档价格页，不携带 API Key；失败时沿用上次已
-  验证价格。
-- 移除插件后重启 DSH，内置标题和搜索 row 会由基础 bundle 恢复。
+### 安装后看不到按钮
+
+确认安装命令执行成功，然后自行重启 `dsh web` 并刷新现有 Harness 页面。
+
+### 页面出现两张价格卡片
+
+通常是原版 `dsh-tidewatch` 和本插件同时启用。移除原版后重启 DSH。
+
+### 旧会话显示的费用与新会话不同
+
+插件会按照调用发生时适用的价格政策估算旧会话，不会把所有历史调用强制套用当前规则。
+
+### 插件金额与开放平台不完全一致
+
+插件只统计当前会话；开放平台可能汇总同一天、同一 API Key 下的多个会话和其他请求。
+此外，开放平台账单可能有延迟。请始终以平台最终账单为准。
+
+### 官网价格刷新失败
+
+插件会继续使用上一次核验成功的价格。可稍后点击“刷新官网价格”重试；如果官方页面
+结构已经调整，请在 GitHub 提交 Issue。
+
+## 问题反馈
+
+请前往 [GitHub Issues](https://github.com/Zhou-star40/dsh-tidewatch-cn-plus/issues)
+提交问题，并附上：
+
+- DSH 版本；
+- Node.js 版本；
+- 浏览器截图；
+- 终端报错文本（请先删除 API Key、用户名和本机隐私路径）。
 
 ## License
 
-MIT。第三方版权与改动来源见 `THIRD_PARTY_NOTICES.md` 和 `licenses/`。
+MIT。第三方版权与改动来源见 [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)
+和 [`licenses/`](./licenses/)。
